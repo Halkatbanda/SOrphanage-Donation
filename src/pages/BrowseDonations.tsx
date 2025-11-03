@@ -8,21 +8,16 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Search, Filter, MapPin, Calendar, Package, Heart, Eye, User } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
-// 1. UPDATED IMPORTS: Bring in necessary Firebase modules
-import { initializeApp } from "firebase/app";
-import { getAuth, signInAnonymously, signInWithCustomToken } from "firebase/auth";
+import { useAuth } from "@/contexts/AuthContext";
+import { db } from '@/lib/firebase';
 import { 
-  getFirestore, 
   collection, 
   query, 
   orderBy, 
   onSnapshot, 
   addDoc, 
   serverTimestamp 
-} from "firebase/firestore";
-import { useAuth } from "@/contexts/AuthContext";
-import { db } from '@/lib/firebase'; // Assuming your Firestore instance
-import { doc, getDoc, updateDoc } from 'firebase/firestore';
+} from 'firebase/firestore';
 
 // Interface for type safety and clarity, assuming donation IDs are strings
 interface Donation {
@@ -45,8 +40,8 @@ interface Donation {
 const BrowseDonations = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
-  // Get current user for booking requests
-  const { user } = useAuth(); // Use authLoading state
+  // Get current user and auth state from your existing AuthContext
+  const { user } = useAuth();
   
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
@@ -56,10 +51,10 @@ const BrowseDonations = () => {
   const [loading, setLoading] = useState(true);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
-
   // Fetch donations from Firebase
   useEffect(() => {
-   
+    // Only fetch donations if auth is not loading (Firebase is initialized)
+    // if (authLoading) return;
 
     // The query uses orderBy, which might require a composite index if combined with other filters.
     // Ensure you create the required index if you encounter the Firebase error.
@@ -86,7 +81,7 @@ const BrowseDonations = () => {
     });
 
     return () => unsubscribe();
-  }, [toast]); // Dependency on authLoading ensures data fetching starts only after sign-in attempt
+  }, [toast]); // Dependency on authLoading ensures data fetching starts only after Firebase is initialized
 
   // UPDATED handleBookDonation to write to Firestore
   const handleBookDonation = async (
@@ -229,7 +224,7 @@ const BrowseDonations = () => {
         </div>
 
         {/* Loading State */}
-        {(loading || authLoading) && (
+        {(loading ) && (
           <div className="text-center py-12">
             <Package className="h-16 w-16 text-muted-foreground mx-auto mb-4 animate-pulse" />
             <p className="text-muted-foreground">Loading donations...</p>
@@ -237,7 +232,7 @@ const BrowseDonations = () => {
         )}
 
         {/* Donations Grid */}
-        {!loading && !authLoading && (
+        {!loading &&  (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredDonations.map((donation) => (
             <Card key={donation.id} className="hover:shadow-lg transition-shadow">
