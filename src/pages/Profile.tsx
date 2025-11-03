@@ -16,8 +16,8 @@ import { useToast } from "@/hooks/use-toast";
 // NOTE: You must replace these mock imports with your actual firebase context and functions.
 import { useAuth } from "@/contexts/AuthContext";
 import { db } from '@/lib/firebase'; // Assuming your Firestore instance
-import { doc, getDoc, updateDoc } from 'firebase/firestore'; 
-import { updatePassword, EmailAuthProvider, reauthenticateWithCredential, deleteUser,deleteDoc } from 'firebase/auth'; // For security tab
+import { doc, getDoc, updateDoc,deleteDoc } from 'firebase/firestore'; 
+import { updatePassword, EmailAuthProvider, reauthenticateWithCredential, deleteUser } from 'firebase/auth'; // For security tab
 // -----------------------------------------------------------------
 
 // Define the shcollectionPathpe of your profile data in Firestore
